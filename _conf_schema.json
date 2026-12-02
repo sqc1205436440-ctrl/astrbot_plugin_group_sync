@@ -1,0 +1,50 @@
+{
+  "enabled": {
+    "description": "启用群聊→私聊实时桥接（真人注意力模式）",
+    "type": "bool",
+    "default": true,
+    "hint": "像真人一样：Bot 没回群消息时不记；突然开始回复时把触发消息与热聊片段同步到私聊；聊完不聊了自动停止记录。"
+  },
+  "owner_ids": {
+    "description": "同步生效的主人账号 ID 列表（如 QQ 号）",
+    "type": "list",
+    "default": [],
+    "hint": "【必填】只有列表里的主人在私聊时能看到 Bot 刚才在群里参与过的实时对话，绝不泄露给其他人。"
+  },
+  "tag_group_context": {
+    "description": "为群聊也注入场景标识（防记忆混淆）",
+    "type": "bool",
+    "default": true,
+    "hint": "开启后，Bot 在群聊回复前也会收到【当前会话标识：群聊｜群名】临时提示，避免与私聊记忆混淆或把私聊内容说漏到群里。"
+  },
+  "attention_minutes": {
+    "description": "「正在聊群」注意力持续时间（分钟）",
+    "type": "int",
+    "default": 3,
+    "hint": "Bot 在群里发出回复后，接下来几分钟内算「正在看群热聊」并记录有效群消息；超时没再回复就自动切回潜水态，停止记录。"
+  },
+  "window_minutes": {
+    "description": "私聊可读的记忆保留时长（分钟）",
+    "type": "int",
+    "default": 20,
+    "hint": "已记录的群聊片段在私聊中保留多久（超时后可由长期记忆插件接管）。"
+  },
+  "max_items": {
+    "description": "私聊最多注入几条近期群聊片段",
+    "type": "int",
+    "default": 8,
+    "hint": "单次私聊最多带入的群聊对话条数，建议 6~10 条。"
+  },
+  "min_length": {
+    "description": "群聊消息最短有效字数",
+    "type": "int",
+    "default": 2,
+    "hint": "低于该字数的单字水群消息将被过滤。"
+  },
+  "filter_noise": {
+    "description": "启用水群噪音过滤",
+    "type": "bool",
+    "default": true,
+    "hint": "自动过滤纯符号、纯表情、复读水词（如 哈哈/草/666/？等）。"
+  }
+}
