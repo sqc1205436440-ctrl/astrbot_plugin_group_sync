@@ -25,8 +25,8 @@ except ImportError:
 @register(
     "astrbot_plugin_group_sync",
     "sqc1205436440-ctrl",
-    "群聊→私聊实时记忆桥接（真人注意力窗口 · 绑定群号/主人号双场景标识 · 核心全平台通用）",
-    "1.2.1",
+    "群聊→私聊实时记忆桥接（真人注意力窗口 · 群号/主人号/陌生人号三端唯一绑定 · 核心全平台通用）",
+    "1.2.2",
     "https://github.com/sqc1205436440-ctrl/astrbot_plugin_group_sync",
 )
 class GroupSyncPlugin(Star):
@@ -171,9 +171,15 @@ class GroupSyncPlugin(Star):
             self._inject_temp_text(req, g_tag)
             return
 
-        # 私聊场景：仅对白名单主人注入「当前在私聊 + 近期群聊桥接片段」
+        # 私聊场景：按唯一账号 ID 区分主人私聊（附带群聊桥接）与陌生人私聊（仅独立边界标识，绝不泄群聊/主人内容）
         if self._is_private(event):
-            p_block = self.engine.build_private_prompt(self._sender_id(event))
+            uid = self._sender_id(event)
+            p_block = self.engine.build_private_prompt(
+                uid, sender_name=self._sender_name(event)
+            )
             if p_block:
                 self._inject_temp_text(req, p_block)
-                logger.info("[group-sync] 已向主人私聊注入带场景标识的近期群聊片段")
+                if self.engine.is_owner(uid):
+                    logger.debug("[group-sync] 已为主人私聊(ID:%s)注入场景标识/近期群聊片段", uid)
+                else:
+                    logger.debug("[group-sync] 已为陌生人私聊(ID:%s)注入独立边界标识", uid)
