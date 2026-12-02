@@ -60,6 +60,9 @@ private_context = engine.build_private_prompt(user_id="10001")
 print("\n=== 主人私聊请求时注入的临时上下文 ===")
 print(private_context)
 
-# 7. 陌生人私聊时 → 返回空字符串，绝不泄露任何群聊记录
-assert engine.build_private_prompt(user_id="99999") == ""
-print("\n[OK] 陌生人私聊隔离校验通过！")
+# 7. 陌生人私聊时 → 仅返回独立身份边界标识（绑定陌生人 ID），绝不包含任何群聊/主人记录
+stranger_ctx = engine.build_private_prompt(user_id="99999", sender_name="新朋友")
+print("\n=== 陌生人私聊请求时附带的独立边界标识 ===")
+print(stranger_ctx)
+assert "陌生人ID:99999" in stranger_ctx and "技术交流群" not in stranger_ctx
+print("\n[OK] 群号 / 主人号 / 陌生人私聊号 三端唯一绑定与隔离校验全部通过！")
