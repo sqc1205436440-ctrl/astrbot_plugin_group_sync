@@ -205,16 +205,39 @@ class GroupSyncEngine:
         self._append_memory(gid, glabel, "[你(Bot)]", reply, ts)
         return attn_sec
 
-    # ── 3. 主人私聊请求 LLM 前调用：生成带强场景标识的临时注入文本 ──
-    def build_private_prompt(self, user_id: str, now: float | None = None) -> str:
-        """为主人私聊生成群聊实时桥接上下文。非主人或无近期记录返回空字符串。"""
+    # ── 3. 私聊请求 LLM 前调用：按唯一账号 ID 区分主人私聊 / 陌生人私聊 ──
+    def build_private_prompt(
+        self,
+        user_id: str,
+        *,
+        sender_name: str = "",
+        now: float | None = None,
+    ) -> str:
+        """为私聊生成唯一身份场景标识：
+        - 白名单主人：注入 `私聊｜主人ID:{uid}`，若有近期群聊记录则附带跨频道参考块；
+        - 陌生人私聊：仅注入 `私聊｜陌生人ID:{uid}` 独立边界标识，绝不注入任何群聊或主人内容。
+        """
         if not self.config.enabled:
             return ""
-        if not self.is_owner(user_id):
+        uid = str(user_id or "").strip()
+        if not uid:
             return ""
+
+        # 陌生人私聊：唯一绑定陌生人账号 ID，严禁泄露任何群聊或主人信息
+        if not self.is_owner(uid):
+            if not self.config.tag_group_context:
+                return ""
+            nm = str(sender_name or "").strip()[:16]
+            who = f"陌生人ID:{uid}({nm})" if nm else f"陌生人ID:{uid}"
+            return (
+                f"【当前会话标识：私聊｜{who}（非主人私聊，注意独立身份边界，切勿泄露主人的任何私聊或群聊内容）】"
+            )
+
+        # 主人私聊：唯一绑定主人账号 ID
+        header = f"【当前会话标识：私聊｜主人ID:{uid}（仅你与主人，私密频道）】"
         items = self._prune_memories(now)
         if not items:
-            return ""
+            return header if self.config.tag_group_context else ""
 
         max_n = max(1, int(self.config.max_items or 8))
         picked = items[-max_n:]
@@ -223,18 +246,17 @@ class GroupSyncEngine:
             hm = time.strftime("%H:%M", time.localtime(ts))
             lines.append(f"- [{hm}] [{glabel}] {speaker}：{txt}")
 
-        uid = str(user_id or "").strip()
         return (
-            f"【当前会话标识：私聊｜主人ID:{uid}（仅你与主人，私密频道）】\n"
-            "【跨频道参考｜以下为你刚才在群聊中参与过的实时片段，已按不可变群号与账号ID绑定，均发生在群聊而非私聊；"
+            header + "\n"
+            "【跨频道参考｜以下为你刚才在群聊中参与过的实时片段，已按不可变群号与账号ID唯一绑定，均发生在群聊而非私聊；"
             "仅供自然衔接，请勿与私聊历史混淆，也绝不要在群聊中提及任何私聊内容】\n"
             + "\n".join(lines)
         )
 
     # ── 4. 群聊请求 LLM 前调用：生成群聊场景防混淆标识 ──
     def build_group_prompt(self, group_id: str, group_name: str = "") -> str:
-        """为群聊生成轻量场景标识，提醒 LLM 当前处于公开群聊，避免与私聊记忆混淆或泄密。"""
+        """为群聊生成轻量场景标识，固定绑定群号，防止与私聊记忆混淆或泄密。"""
         if not self.config.enabled or not self.config.tag_group_context:
             return ""
         glabel = self.format_group_label(group_id, group_name)
-        return f"【当前会话标识：{glabel}（公开群聊，注意区分场景，切勿泄露主人私聊内容）】"
+        return f"【当前会话标识：{glabel}（公开群聊，注意区分场景，切勿泄露任何私聊内容）】"
