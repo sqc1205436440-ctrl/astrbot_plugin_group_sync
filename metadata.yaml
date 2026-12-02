@@ -1,10 +1,17 @@
 name: astrbot_plugin_group_sync
 display_name: 群聊→私聊实时记忆桥接
+short_desc: 真人注意力窗口 · 群号/主人号/陌生人号三端唯一绑定，群聊刚聊完私聊秒接话，绝不混记忆不泄私聊
 desc: >-
   零依赖、核心全平台通用的「群聊→私聊」实时记忆桥接工具（内置 AstrBot 插件适配器）。
-  采用仿生「真人注意力窗口」机制，并为群聊与私聊双向加上显式场景标识，
+  采用仿生「真人注意力窗口」机制，并为群聊、主人私聊、陌生人私聊三端加上不可变 ID 唯一场景标识，
   既实现群聊→私聊 0 秒衔接，又彻底防止群/私记忆混淆与私聊反向泄露。
 help: 在插件配置中填入主人账号 ID（owner_ids）即可使用，无需搭配任何其他插件。
 version: 1.2.2
 author: sqc1205436440-ctrl
 repo: https://github.com/sqc1205436440-ctrl/astrbot_plugin_group_sync
+astrbot_version: ">=4.0.0"
+tags:
+  - 记忆
+  - 群聊
+  - 实用工具
+  - 上下文
