@@ -25,8 +25,8 @@ except ImportError:
 @register(
     "astrbot_plugin_group_sync",
     "sqc1205436440-ctrl",
-    "群聊→私聊实时记忆桥接（真人注意力窗口 · 群/私双场景标识防混淆 · 核心全平台通用）",
-    "1.2.0",
+    "群聊→私聊实时记忆桥接（真人注意力窗口 · 绑定群号/主人号双场景标识 · 核心全平台通用）",
+    "1.2.1",
     "https://github.com/sqc1205436440-ctrl/astrbot_plugin_group_sync",
 )
 class GroupSyncPlugin(Star):
