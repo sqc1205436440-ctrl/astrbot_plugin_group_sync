@@ -87,20 +87,26 @@ class GroupSyncEngine:
 
     @staticmethod
     def format_group_label(group_id: str, group_name: str = "") -> str:
-        name = str(group_name or "").strip()
-        if name:
-            return f"群聊｜{name[:14]}"
-        tail = str(group_id or "").strip()[-4:]
-        return f"群聊｜{tail}" if tail else "群聊"
+        """固定绑定不可变群号作为主标识，群名仅作括号辅助提示（改群名也不串台）。"""
+        gid = str(group_id or "").strip()
+        name = str(group_name or "").strip()[:14]
+        if gid and name:
+            return f"群聊｜群号:{gid}({name})"
+        if gid:
+            return f"群聊｜群号:{gid}"
+        return f"群聊｜{name}" if name else "群聊"
 
     def format_speaker(self, user_id: str, sender_name: str = "") -> str:
-        if self.is_owner(user_id):
-            return "[主人]"
-        nm = str(sender_name or "").strip()
-        if nm:
-            return f"[群友:{nm[:16]}]"
+        """固定绑定不可变账号 ID 作为主标识，昵称仅作括号辅助提示（改昵称也不乱身份）。"""
         uid = str(user_id or "").strip()
-        return f"[群友:{uid[-4:]}]" if uid else "[群友]"
+        nm = str(sender_name or "").strip()[:16]
+        if self.is_owner(uid):
+            return f"[主人｜ID:{uid}]" if uid else "[主人]"
+        if uid and nm:
+            return f"[群友｜ID:{uid}({nm})]"
+        if uid:
+            return f"[群友｜ID:{uid}]"
+        return f"[群友:{nm}]" if nm else "[群友]"
 
     def _append_memory(
         self, group_id: str, group_label: str, speaker_tag: str, text: str, now: float
@@ -217,9 +223,10 @@ class GroupSyncEngine:
             hm = time.strftime("%H:%M", time.localtime(ts))
             lines.append(f"- [{hm}] [{glabel}] {speaker}：{txt}")
 
+        uid = str(user_id or "").strip()
         return (
-            "【当前会话标识：私聊（仅你与主人，私密频道）】\n"
-            "【跨频道参考｜以下为你刚才在群聊中参与过的实时片段，均发生在群聊而非私聊；"
+            f"【当前会话标识：私聊｜主人ID:{uid}（仅你与主人，私密频道）】\n"
+            "【跨频道参考｜以下为你刚才在群聊中参与过的实时片段，已按不可变群号与账号ID绑定，均发生在群聊而非私聊；"
             "仅供自然衔接，请勿与私聊历史混淆，也绝不要在群聊中提及任何私聊内容】\n"
             + "\n".join(lines)
         )
